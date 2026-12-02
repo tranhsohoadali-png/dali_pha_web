@@ -215,7 +215,7 @@
   document.getElementById('installBtn').addEventListener('click',function(){if(deferred){deferred.prompt();deferred=null;this.style.display='none';}});
   function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none';},2000);}
 
-  function csrf(){var m=document.cookie.match(/csrftoken=([^;]+)/);return m?m[1]:'';}
+  function csrf(){var m=document.cookie.match(/csrftoken=([^;]+)/);return m?m[1]:'{{ csrf_token }}';}
   function fmtVnd(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
 
   // Mở/đóng ô nhập của từng màu

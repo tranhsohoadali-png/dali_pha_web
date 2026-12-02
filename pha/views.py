@@ -106,7 +106,6 @@ def _low_stock_names():
             if p.low_threshold > 0 and p.stock <= p.low_threshold]
 
 
-@csrf_exempt
 @staff_required
 def dashboard(request):
     """Bảng điều khiển: số liệu, biểu đồ, dự báo mua sơn, năng suất."""
@@ -605,7 +604,6 @@ def api_luong(request):
     return _cors(JsonResponse(data))
 
 
-@csrf_exempt
 @staff_required
 def kho_son(request):
     """Quản lý tồn kho màu sơn gốc (chỉ chủ)."""
@@ -694,7 +692,6 @@ def _stats(range_, month_param):
     return label, _aggregate(qs)
 
 
-@csrf_exempt
 @staff_required
 def cong_thuc_mau(request):
     if request.method == 'POST':
@@ -735,14 +732,12 @@ def cong_thuc_mau(request):
     })
 
 
-@csrf_exempt
 @staff_required
 def thong_ke(request):
     label, rows = _stats(request.GET.get('range', 'today'), request.GET.get('month'))
     return JsonResponse({'label': label, 'rows': rows})
 
 
-@csrf_exempt
 @login_required(login_url='/login')
 def lich_su(request):
     """Lịch sử các mẻ đã pha (mới nhất trước). ?range=today|all."""
@@ -763,7 +758,6 @@ def lich_su(request):
     return JsonResponse({'rows': rows})
 
 
-@csrf_exempt
 def export_thong_ke_excel(request):
     """Xuất báo cáo lượng màu đã pha ra Excel (.xlsx) theo khoảng thời gian."""
     from openpyxl import Workbook
@@ -815,7 +809,6 @@ def export_thong_ke_excel(request):
     return resp
 
 
-@csrf_exempt
 @login_required(login_url='/login')
 def pha(request):
     if request.method != 'POST':
@@ -847,7 +840,6 @@ def pha(request):
     return JsonResponse({'ok': True, 'msg': f'Đã ghi nhận pha {rec["dali"]} ×{("%g" % mult)}'})
 
 
-@csrf_exempt
 @login_required(login_url='/login')
 def mobile(request):
     bases = {b['name']: b['rgb'] for b in mixing.get_bases()}
@@ -860,7 +852,6 @@ def mobile(request):
     return render(request, 'mobile.html', {'recipes': rec_list})
 
 
-@csrf_exempt
 @staff_required
 def quan_ly(request):
     """App ĐIỆN THOẠI cho quản lý: nhập kho sơn + xem nhanh dashboard."""
@@ -911,7 +902,6 @@ def quan_ly(request):
     })
 
 
-@csrf_exempt
 @staff_required
 def quan_ly_nhap(request):
     """AJAX: nhập thêm / đặt lại tồn kho 1 màu. Trả JSON."""
@@ -976,7 +966,6 @@ def manifest_app(request):
     return JsonResponse(data, content_type='application/manifest+json')
 
 
-@csrf_exempt
 @login_required(login_url='/login')
 def home(request):
     """Màn hình APP thống nhất (lưới chức năng theo vai trò). Cài được vào màn hình chính."""
@@ -1246,7 +1235,6 @@ def _staff_users():
                 .order_by('is_staff', 'username').values_list('username', flat=True))
 
 
-@csrf_exempt
 @staff_required
 def ma_tranh(request):
     """Danh mục MÃ TRANH + giao việc rót màu + thống kê + lịch sử (cho quản lý)."""
@@ -1366,14 +1354,12 @@ def _pour_stats(range_, month_param):
     return label, _pour_aggregate(qs)
 
 
-@csrf_exempt
 @login_required(login_url='/login')
 def rot_mau_app(request):
     """Đã gộp vào app nhân viên /app (pha + rót chung 1 app) -> chuyển hướng."""
     return redirect('/app')
 
 
-@csrf_exempt
 @login_required(login_url='/login')
 def rot(request):
     """Ghi nhận đã rót xong 1 mã tranh. POST: painting, qty, [request_id], [colors_json]."""
@@ -1420,7 +1406,6 @@ def rot(request):
     return JsonResponse({'ok': True, 'msg': f'Đã ghi rót {painting} ×{qty}'})
 
 
-@csrf_exempt
 @staff_required
 def cap_nhat_so_mau(request):
     """Tính lại SỐ MÀU tự động từ ẢNH MẪU (AI đọc bảng chú giải, fallback pixel) và
@@ -1456,7 +1441,6 @@ def cap_nhat_so_mau(request):
     return JsonResponse({'ok': False, 'msg': 'Hành động không hợp lệ.'})
 
 
-@csrf_exempt
 @staff_required
 def doc_so_mau(request):
     """AJAX: nhận 1 ảnh, trả số màu ước lượng (cho form khai báo mã tranh)."""
@@ -1474,7 +1458,6 @@ def doc_so_mau(request):
     return JsonResponse({'ok': True, 'count': n})
 
 
-@csrf_exempt
 @login_required(login_url='/login')
 def rot_yeu_cau_list(request):
     """JSON danh sách yêu cầu rót đang chờ. Nhân viên chỉ thấy việc giao cho mình
@@ -1503,7 +1486,6 @@ def rot_yeu_cau_list(request):
     return JsonResponse({'rows': rows, 'count': len(rows)})
 
 
-@csrf_exempt
 @login_required(login_url='/login')
 def lich_su_rot(request):
     """Lịch sử các lượt rót (mới nhất trước). ?range=today|all."""
@@ -1540,7 +1522,6 @@ def lich_su_rot(request):
     return JsonResponse({'rows': rows})
 
 
-@csrf_exempt
 @staff_required
 def xoa_lich_su_rot(request):
     """Xoá 1 dòng lịch sử rót, hoặc xoá TẤT CẢ (chỉ quản lý). Lưu ý: xoá khỏi cả thống kê."""
@@ -1603,7 +1584,6 @@ def push_key(request):
     return JsonResponse({'key': push.public_key()})
 
 
-@csrf_exempt
 @login_required(login_url='/login')
 def push_subscribe(request):
     """Lưu đăng ký Web Push của trình duyệt nhân viên (gắn với tài khoản đang đăng nhập)."""
@@ -1625,7 +1605,6 @@ def push_subscribe(request):
     return JsonResponse({'ok': True})
 
 
-@csrf_exempt
 @staff_required
 def thong_ke_rot(request):
     label, agg = _pour_stats(request.GET.get('range', 'today'), request.GET.get('month'))
@@ -1636,7 +1615,6 @@ def thong_ke_rot(request):
                          'by_size': agg['by_size']})
 
 
-@csrf_exempt
 @staff_required
 def export_thong_ke_rot_excel(request):
     """Xuất báo cáo rót màu ra Excel (.xlsx) theo khoảng thời gian."""
@@ -1762,7 +1740,6 @@ def _prod_aggregate(qs):
     return {'entries': entries, 'total': total, 'by_size': by_size, 'daily': daily}
 
 
-@csrf_exempt
 @staff_required
 def san_xuat(request):
     """Module SẢN XUẤT TRANH: quản lý tự điền số lượng tranh thành phẩm + thống kê."""
@@ -1811,7 +1788,6 @@ def san_xuat(request):
     })
 
 
-@csrf_exempt
 @staff_required
 def thong_ke_san_xuat(request):
     label, qs = _prod_stats_qs(request.GET.get('range', 'today'), request.GET.get('month'))
@@ -1820,7 +1796,6 @@ def thong_ke_san_xuat(request):
                          'by_size': agg['by_size'], 'daily': agg['daily']})
 
 
-@csrf_exempt
 @staff_required
 def export_san_xuat_excel(request):
     """Xuất báo cáo SẢN XUẤT ra Excel theo khoảng thời gian."""
@@ -1911,7 +1886,6 @@ def _productivity(range_, month_param):
     return label, rows, totals
 
 
-@csrf_exempt
 @staff_required
 def nang_suat(request):
     """Báo cáo SẢN LƯỢNG theo nhân viên (để quản lý lãi/lỗ). Lương tính ở phần kế toán."""
@@ -1927,7 +1901,6 @@ def nang_suat(request):
     })
 
 
-@csrf_exempt
 @staff_required
 def thong_ke_nang_suat(request):
     label, rows, totals = _productivity(request.GET.get('range', 'month'),
@@ -1935,7 +1908,6 @@ def thong_ke_nang_suat(request):
     return JsonResponse({'label': label, 'rows': rows, 'totals': totals})
 
 
-@csrf_exempt
 @staff_required
 def export_nang_suat_excel(request):
     """Xuất bảng SẢN LƯỢNG theo nhân viên ra Excel."""
@@ -2019,7 +1991,6 @@ def _profit(range_, month_param):
     return label, rows, summary
 
 
-@csrf_exempt
 @staff_required
 def loi_nhuan(request):
     """Báo cáo DOANH THU – LỢI NHUẬN (chỉ quản lý). Cấu hình giá bán theo kích thước."""
@@ -2044,14 +2015,12 @@ def loi_nhuan(request):
     })
 
 
-@csrf_exempt
 @staff_required
 def thong_ke_loi_nhuan(request):
     label, rows, summary = _profit(request.GET.get('range', 'month'), request.GET.get('month'))
     return JsonResponse({'label': label, 'rows': rows, 'summary': summary})
 
 
-@csrf_exempt
 @staff_required
 def export_loi_nhuan_excel(request):
     from openpyxl import Workbook

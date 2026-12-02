@@ -340,7 +340,7 @@
     document.body.appendChild(t); setTimeout(function(){t.remove()},1600);
   }
   function esc(s){ return (s||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function csrf(){ var m=document.cookie.match(/csrftoken=([^;]+)/); return m?m[1]:''; }
+  function csrf(){ var m=document.cookie.match(/csrftoken=([^;]+)/); return m?m[1]:'{{ csrf_token }}'; }
 
   // ---- Lightbox ----
   var lightbox = document.getElementById('lightbox');
