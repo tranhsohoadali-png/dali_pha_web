@@ -36,15 +36,22 @@ def _save_sent(day, data):
     AppSetting.set('NUDGE_SENT_' + day, json.dumps(data))
 
 
-@csrf_exempt
+@csrf_exempt   # cron gọi bằng khoá (không có cookie/token); nhánh đăng nhập tự kiểm CSRF bên dưới
 def nudge(request):
-    """Gửi nhắc chấm công. Cron dùng ?key=; quản lý đăng nhập có thể bấm thử (?event=in|out&force=1)."""
+    """Gửi nhắc chấm công. Cron dùng ?key=; quản lý đăng nhập có thể bấm thử
+    (POST + CSRF, ?event=in|out&force=1)."""
+    import hmac
     from pha import views, push
     from pha.models import Attendance, PushSubscription
 
     is_staff = bool(getattr(request.user, 'is_staff', False))
-    if not is_staff and request.GET.get('key', '') != _nudge_key():
-        return JsonResponse({'ok': False, 'error': 'Sai khoá'}, status=401)
+    if not hmac.compare_digest(str(request.GET.get('key', '')), str(_nudge_key())):
+        if not is_staff:
+            return JsonResponse({'ok': False, 'error': 'Sai khoá'}, status=401)
+        from pha.csrf_guard import session_post_guard
+        bad = session_post_guard(request)
+        if bad is not None:
+            return bad
 
     now = views._now()
     day = now.strftime('%Y-%m-%d')

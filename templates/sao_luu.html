@@ -104,10 +104,13 @@
 </div>
 
 <script>
+  // CSRF: cookie csrftoken trước, không có thì dùng token nhúng (cũng buộc Django đặt cookie).
+  var CSRF = '{{ csrf_token }}';
+  function csrf(){ try{ var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/); if(m) return decodeURIComponent(m[1]); }catch(e){} return CSRF; }
   function run(media){
     var res=document.getElementById('runRes');
     res.className='small text-secondary'; res.textContent='Đang sao lưu…';
-    fetch('/sao-luu-chay'+(media?'?media=1':'')).then(function(r){return r.json();}).then(function(d){
+    fetch('/sao-luu-chay'+(media?'?media=1':''),{method:'POST',headers:{'X-CSRFToken':csrf()}}).then(function(r){return r.json();}).then(function(d){
       if(d.ok){ res.className='small text-success'; res.textContent='✓ Đã tạo '+d.file+' ('+d.size_mb+' MB). Tải lại trang để thấy danh sách.'; setTimeout(function(){location.reload();},1200); }
       else { res.className='small text-danger'; res.textContent='Lỗi: '+(d.error||''); }
     }).catch(function(){ res.className='small text-danger'; res.textContent='Lỗi kết nối.'; });

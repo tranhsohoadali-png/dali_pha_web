@@ -148,7 +148,7 @@ proxy_set_header X-Real-IP $remote_addr;</pre>
 
         <script>
         (function(){
-          function csrf(){ var m=document.cookie.match(/csrftoken=([^;]+)/); return m?m[1]:''; }
+          function csrf(){ var m=document.cookie.match(/csrftoken=([^;]+)/); return m?m[1]:'{{ csrf_token }}'; }
           function post(url, body){
             return fetch(url, {method:'POST', headers:{'X-CSRFToken':csrf(),
               'Content-Type':'application/x-www-form-urlencoded'}, body:body||''}).then(function(r){return r.json();});
@@ -667,6 +667,9 @@ proxy_set_header X-Real-IP $remote_addr;</pre>
 </div>
 
 <script>
+  // CSRF: cookie csrftoken trước, không có thì dùng token nhúng (cũng buộc Django đặt cookie).
+  var CSRF = '{{ csrf_token }}';
+  function csrf(){ try{ var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/); if(m) return decodeURIComponent(m[1]); }catch(e){} return CSRF; }
   // Tạo khoá API ngẫu nhiên mạnh
   (function(){
     var gen=document.getElementById('genKey');
@@ -725,7 +728,7 @@ proxy_set_header X-Real-IP $remote_addr;</pre>
     btn.addEventListener('click', function(){
       var res=document.getElementById('prodPushRes');
       res.className='small text-secondary'; res.textContent='Đang đẩy…'; btn.disabled=true;
-      fetch('/nang-suat-day-ketoan?days=3').then(function(r){return r.json();}).then(function(d){
+      fetch('/nang-suat-day-ketoan?days=3',{method:'POST',headers:{'X-CSRFToken':csrf()}}).then(function(r){return r.json();}).then(function(d){
         btn.disabled=false;
         if(d.ok){ res.className='small text-success'; res.innerHTML='<i class="bi bi-check-circle"></i> Đã đẩy '+(d.pushed||0)+' dòng ('+(d.days?d.days.length:0)+' ngày).'; }
         else { res.className='small text-danger'; res.innerHTML='<i class="bi bi-x-circle"></i> '+(d.error||'Lỗi'); }
@@ -737,7 +740,7 @@ proxy_set_header X-Real-IP $remote_addr;</pre>
     b.addEventListener('click', function(){
       var ev=this.dataset.event, res=document.getElementById('nudgeRes');
       res.className='small text-secondary'; res.textContent='Đang gửi…'; this.disabled=true; var self=this;
-      fetch('/cham-cong-nhac?event='+ev+'&force=1').then(function(r){return r.json();}).then(function(d){
+      fetch('/cham-cong-nhac?event='+ev+'&force=1',{method:'POST',headers:{'X-CSRFToken':csrf()}}).then(function(r){return r.json();}).then(function(d){
         self.disabled=false;
         if(d.ok){ res.className='small text-success'; res.innerHTML='<i class="bi bi-check-circle"></i> Đã gửi '+(ev==='in'?'nhắc VÀO':'nhắc RA')+': '+((ev==='in'?d.sent_in:d.sent_out)||0)+' người (trên '+(d.subscribers||0)+' đăng ký).'; }
         else { res.className='small text-danger'; res.innerHTML='<i class="bi bi-x-circle"></i> '+(d.error||'Lỗi'); }

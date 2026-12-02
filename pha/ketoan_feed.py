@@ -127,16 +127,21 @@ def connect_signals():
         post_save.connect(handler, sender=M, weak=False, dispatch_uid='ketoan_feed_' + M.__name__)
 
 
-@csrf_exempt
+@csrf_exempt   # cron gọi bằng khoá (không có cookie/token); nhánh đăng nhập tự kiểm CSRF bên dưới
 def feed(request):
     """Đẩy lại năng suất N ngày gần nhất (cron chống sót / quản lý bấm 'Đẩy lại').
     Cron: */5 * * * * curl -s "https://mau.tranhdali.vn/nang-suat-day-ketoan?key=<KEY>&days=3"
-    Quản lý đăng nhập gọi được không cần key."""
+    Quản lý đăng nhập gọi được không cần key, nhưng phải POST + token CSRF."""
     cfg = _cfg()
     is_staff = bool(getattr(request.user, 'is_staff', False))
     key = request.headers.get('X-API-Key') or request.GET.get('key', '')
-    if not is_staff and not (cfg['key'] and hmac.compare_digest(str(key), str(cfg['key']))):
-        return JsonResponse({'ok': False, 'error': 'Sai khoá'}, status=401)
+    if not (cfg['key'] and hmac.compare_digest(str(key), str(cfg['key']))):
+        if not is_staff:
+            return JsonResponse({'ok': False, 'error': 'Sai khoá'}, status=401)
+        from pha.csrf_guard import session_post_guard
+        bad = session_post_guard(request)
+        if bad is not None:
+            return bad
     if not cfg['url']:
         return JsonResponse({'ok': False, 'error': 'Chưa cấu hình URL kế toán (KETOAN_PROD_URL)'})
     try:
@@ -187,7 +192,7 @@ def _days_param(request):
     return [(today - timedelta(days=i)).strftime('%Y-%m-%d') for i in range(n)]
 
 
-@csrf_exempt
+@csrf_exempt   # phần mềm kế toán gọi GET bằng khoá; nhánh quản lý chỉ ĐỌC (GET)
 def api_nang_suat(request):
     """API PULL NĂNG SUẤT theo NGÀY cho phần mềm kế toán — DÙNG CHUNG khoá KETOAN_API_KEY
     như /api/luong & /api/ketoan (cùng hướng pull, cùng 1 khoá để khỏi cấu hình thêm).

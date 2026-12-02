@@ -102,13 +102,18 @@ def list_backups():
     return out
 
 
-@csrf_exempt
+@csrf_exempt   # cron gọi bằng khoá (không có cookie/token); nhánh đăng nhập tự kiểm CSRF bên dưới
 def backup_run_view(request):
-    """Chạy sao lưu: cron dùng ?key=BACKUP_KEY; quản lý đăng nhập bấm nút (?media=1 kèm ảnh)."""
+    """Chạy sao lưu: cron dùng ?key=BACKUP_KEY; quản lý đăng nhập bấm nút (POST + CSRF, ?media=1 kèm ảnh)."""
     is_staff = bool(getattr(request.user, 'is_staff', False))
     key = request.headers.get('X-API-Key') or request.GET.get('key', '')
-    if not is_staff and not hmac.compare_digest(str(key), str(_backup_key())):
-        return JsonResponse({'ok': False, 'error': 'Sai khoá'}, status=401)
+    if not hmac.compare_digest(str(key), str(_backup_key())):
+        if not is_staff:
+            return JsonResponse({'ok': False, 'error': 'Sai khoá'}, status=401)
+        from pha.csrf_guard import session_post_guard
+        bad = session_post_guard(request)
+        if bad is not None:
+            return bad
     try:
         name, size = run_backup(include_media=(request.GET.get('media') == '1'))
     except Exception as e:

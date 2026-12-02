@@ -293,7 +293,7 @@ def ketoan_luong_test(request):
                          'raw': res.get('raw'), 'fields': list((res.get('raw') or {}).keys())})
 
 
-@csrf_exempt
+@csrf_exempt   # web bán hàng gọi bằng THIETKE_API_KEY (không dùng phiên đăng nhập)
 def api_xu_ly_anh(request):
     """API xử lý ảnh cho web bán hàng (tranhdali.vn/thiet-ke).
     Nhận 1 ảnh (multipart field 'image') + thông số -> chạy tăng cường AI +
@@ -376,7 +376,7 @@ def api_xu_ly_anh(request):
     return _cors(JsonResponse({'ok': True, 'status': 'processing', 'id': rec.id}))
 
 
-@csrf_exempt
+@csrf_exempt   # web bán hàng gọi bằng THIETKE_API_KEY (chỉ đọc)
 def api_xu_ly_anh_status(request):
     """Tra trạng thái job của /api/xu-ly-anh (id). Cùng khoá API.
     Trả: processing | error | done (kèm URL ảnh tuyệt đối + bảng màu)."""
@@ -423,7 +423,7 @@ def api_xu_ly_anh_status(request):
     }))
 
 
-@csrf_exempt
+@csrf_exempt   # phần mềm kế toán gọi GET bằng KETOAN_API_KEY (chỉ đọc)
 def api_ketoan(request):
     """API đọc dữ liệu cho phần mềm KẾ TOÁN (ketoan.tranhdali.vn).
     Trả JSON: chi phí sơn theo tháng, tồn kho sơn, số mẻ pha.
@@ -492,7 +492,7 @@ def api_ketoan(request):
     return _cors(JsonResponse(data))
 
 
-@csrf_exempt
+@csrf_exempt   # phần mềm kế toán gọi GET bằng KETOAN_API_KEY (chỉ đọc)
 def api_luong(request):
     """API LƯƠNG cho phần mềm kế toán (ketoan.tranhdali.vn): mỗi nhân viên/tháng gồm
     CHẤM CÔNG (ngày công, giờ, tăng ca, đi muộn) + SẢN LƯỢNG (tham khảo).
