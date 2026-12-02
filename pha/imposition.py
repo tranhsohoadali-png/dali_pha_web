@@ -16,7 +16,6 @@ import itertools
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import render
-from django.views.decorators.csrf import csrf_exempt
 
 MM_PER_CM = 10.0
 PT_PER_MM = 72.0 / 25.4   # 1 inch = 25.4mm = 72pt
@@ -945,7 +944,6 @@ PRESETS = [
 ]
 
 
-@csrf_exempt
 def ghep_in(request):
     """Trang GHÉP KHỔ IN: up ảnh in (đã có viền) + chọn cỡ/SL -> xếp kín khổ vải ->
     xuất PDF cho Flexi. Chỉ quản lý."""

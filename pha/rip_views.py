@@ -39,7 +39,7 @@ def _abs_pdf_url(request, rel):
     return request.build_absolute_uri('/' + rel)
 
 
-@csrf_exempt
+@csrf_exempt   # DALI Print Agent gọi GET kèm khoá RIP (không dùng phiên đăng nhập)
 def rip_queue(request):
     """Agent gọi GET (kèm key) -> danh sách job ĐANG CHỜ gửi (pending). Đánh dấu đã lấy
     (-> sent) để không lấy lại; Agent báo lại trạng thái qua rip_status."""
@@ -61,7 +61,7 @@ def rip_queue(request):
     return JsonResponse({'ok': True, 'jobs': out})
 
 
-@csrf_exempt
+@csrf_exempt   # DALI Print Agent POST kèm khoá RIP (không dùng phiên đăng nhập)
 def rip_status(request):
     """Agent POST cập nhật trạng thái: id, status (sent|ripping|done|error), message, prt_mb."""
     if request.method != 'POST' or not _check_key(request):
@@ -112,7 +112,6 @@ def rip_list(request):
     return JsonResponse({'ok': True, 'jobs': jobs, 'show': show, 'key': _rip_key()})
 
 
-@csrf_exempt
 def rip_action(request):
     """Nhân viên thao tác 1 job: act = delete | printed | repend | unprint.
     - delete: xoá hẳn (job lỗi/nhầm).
@@ -181,7 +180,6 @@ def rip_stats(request):
     })
 
 
-@csrf_exempt
 def rip_cost(request):
     """Nhân viên đặt đơn giá vải (VNĐ/mét) để ước tính chi phí."""
     if request.method != 'POST' or not _staff(request):

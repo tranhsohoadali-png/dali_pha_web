@@ -208,6 +208,9 @@
 </div>
 
 <script>
+  // CSRF: cookie csrftoken trước, không có thì dùng token nhúng (cũng buộc Django đặt cookie).
+  var CSRF = '{{ csrf_token }}';
+  function csrf(){ try{ var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/); if(m) return decodeURIComponent(m[1]); }catch(e){} return CSRF; }
   var lines=document.getElementById('lines'), emptyHint=document.getElementById('emptyHint');
   function refreshHint(){ if(emptyHint) emptyHint.style.display = lines.querySelector('.row-line') ? 'none' : ''; }
 
@@ -273,7 +276,7 @@
     });
     if(!n){ msg.className='small mt-2 text-danger'; msg.textContent='Hãy thêm tranh từ kho hoặc tải ảnh tạm.'; return; }
     var btn=this; btn.disabled=true;
-    fetch('/ghep-in',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(d){
+    fetch('/ghep-in',{method:'POST',headers:{'X-CSRFToken':csrf()},body:fd}).then(function(r){return r.json();}).then(function(d){
       btn.disabled=false;
       if(!d.ok){ msg.className='small mt-2 text-danger'; msg.textContent=d.msg||'Lỗi'; return; }
       msg.className='small mt-2 text-success'; msg.textContent='✓ Đã ghép xong.';
@@ -299,7 +302,7 @@
   function ripAct(id, act){
     if(act==='delete' && !confirm('Xoá job này khỏi hàng đợi?')) return;
     var fd=new FormData(); fd.append('id',id); fd.append('act',act);
-    fetch('/api/rip-action',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(d){
+    fetch('/api/rip-action',{method:'POST',headers:{'X-CSRFToken':csrf()},body:fd}).then(function(r){return r.json();}).then(function(d){
       if(!d.ok){ alert(d.msg||'Lỗi'); return; }
       loadRipJobs(); loadRipStats();
     }).catch(function(){});
@@ -345,7 +348,7 @@
   }
   document.getElementById('costSave').addEventListener('click', function(){
     var fd=new FormData(); fd.append('cost_per_m', document.getElementById('costPerM').value||'0');
-    fetch('/api/rip-cost',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(d){ if(d.ok) loadRipStats(); else alert(d.msg||'Lỗi'); });
+    fetch('/api/rip-cost',{method:'POST',headers:{'X-CSRFToken':csrf()},body:fd}).then(function(r){return r.json();}).then(function(d){ if(d.ok) loadRipStats(); else alert(d.msg||'Lỗi'); });
   });
   document.getElementById('ripShowAll').addEventListener('change', loadRipJobs);
   document.getElementById('ripBtn').addEventListener('click', function(){
@@ -354,7 +357,7 @@
     var fd=new FormData(); fd.append('action','queue_rip');
     fd.append('pdf', window._lastGhep.pdf); fd.append('name', window._lastGhep.name);
     fd.append('meters', window._lastGhep.meters); fd.append('util', window._lastGhep.util); fd.append('count', window._lastGhep.count);
-    fetch('/ghep-in',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(d){
+    fetch('/ghep-in',{method:'POST',headers:{'X-CSRFToken':csrf()},body:fd}).then(function(r){return r.json();}).then(function(d){
       if(d.ok){ rb.disabled=true; rb.innerHTML='<i class="bi bi-check2"></i> Đã gửi vào hàng đợi'; loadRipJobs(); }
       else { rb.disabled=false; rb.innerHTML='<i class="bi bi-printer-fill"></i> Gửi sang máy in (RIP)'; alert(d.msg||'Lỗi'); }
     }).catch(function(){ rb.disabled=false; rb.innerHTML='<i class="bi bi-printer-fill"></i> Gửi sang máy in (RIP)'; });
