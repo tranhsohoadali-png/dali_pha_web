@@ -96,7 +96,7 @@
 </div>
 <script>
 $('#btnThu').on('click',function(){
-  $.post('/inbox/api/guardrail-thu',{noi_dung:$('#thuTxt').val()},function(r){
+  $.post('/inbox/api/guardrail-thu',{noi_dung:$('#thuTxt').val(),csrfmiddlewaretoken:'{{ csrf_token }}'},function(r){
     $('#thuKq').html(r.cho_gui
       ? '<span class="text-success">Cho gửi.</span>'
       : '<span class="text-danger">Bị chặn: '+(r.ly_do||'')+'</span><br>Sẽ gửi thay bằng: <i>'+(r.noi_dung||'(không gửi gì)')+'</i>');

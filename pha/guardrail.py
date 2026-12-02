@@ -210,10 +210,10 @@ def kiem(noi_dung, hoi_thoai=None, tu_dong=True):
 # ============================== MÀN HÌNH ==============================
 from django.http import JsonResponse                                    # noqa: E402
 from django.shortcuts import render                                     # noqa: E402
-from django.views.decorators.csrf import csrf_exempt                    # noqa: E402
 
 
-@csrf_exempt
+# KHÔNG csrf_exempt: nhân viên đăng nhập bằng cookie phiên -> miễn CSRF thì web lạ
+# có thể mượn trình duyệt của họ để TẮT bộ lọc an toàn hoặc nới giá/mã KM được duyệt. Trang gửi kèm csrf token.
 def man_hinh(request):
     from pha.views import staff_required as _sr                         # tránh vòng import
     return _sr(_man_hinh)(request)
@@ -238,7 +238,6 @@ def _man_hinh(request):
     })
 
 
-@csrf_exempt
 def api_thu(request):
     """Thử 1 câu xem có bị chặn không (không gửi cho ai)."""
     from pha.views import staff_required as _sr

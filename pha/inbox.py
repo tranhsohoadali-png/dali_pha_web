@@ -20,7 +20,6 @@ from datetime import datetime
 from django.conf import settings
 from django.http import JsonResponse
 from django.shortcuts import render
-from django.views.decorators.csrf import csrf_exempt
 
 from pha.views import staff_required
 
@@ -147,19 +146,19 @@ def ghi_tin(kenh, ngoai_id, ten, ai, noi_dung, tu_dong=False):
 
 
 # ================= MÀN HÌNH + API =================
-@csrf_exempt
+# KHÔNG csrf_exempt: nhân viên đăng nhập bằng cookie phiên -> miễn CSRF thì web lạ
+# có thể mượn trình duyệt của họ để sửa kịch bản tự trả lời, thêm/sửa hội thoại.
+# JS hộp thư (templates/inbox.html) gửi X-CSRFToken cho mọi POST.
 @staff_required
 def inbox(request):
     return render(request, 'inbox.html', {'kenh_json': json.dumps(KENH, ensure_ascii=False)})
 
 
-@csrf_exempt
 @staff_required
 def api_list(request):
     return JsonResponse({'ok': True, 'items': _all(), 'kenh': KENH})
 
 
-@csrf_exempt
 @staff_required
 def api_mo(request):
     c = _load(request.GET.get('id') or '')
@@ -168,7 +167,6 @@ def api_mo(request):
     return JsonResponse({'ok': True, 'hoi_thoai': c})
 
 
-@csrf_exempt
 @staff_required
 def api_tao(request):
     kenh = (request.POST.get('kenh') or 'shopee').strip()
@@ -180,7 +178,6 @@ def api_tao(request):
     return JsonResponse({'ok': True, 'id': c['id'], 'hoi_thoai': c})
 
 
-@csrf_exempt
 @staff_required
 def api_them_tin(request):
     """Thêm tin nhắn. ai='khach' (dán tin khách) | 'shop' (câu trả lời đã gửi)."""
@@ -199,7 +196,6 @@ def api_them_tin(request):
     return JsonResponse({'ok': True, 'hoi_thoai': c, 'goi_y': goi_y, 'nguon': nguon})
 
 
-@csrf_exempt
 @staff_required
 def api_goi_y(request):
     c = _load(request.POST.get('id') or request.GET.get('id') or '')
@@ -217,7 +213,6 @@ def api_goi_y(request):
     return JsonResponse({'ok': True, 'goi_y': nd, 'nguon': nguon})
 
 
-@csrf_exempt
 @staff_required
 def api_kich_ban(request):
     if request.method == 'POST':

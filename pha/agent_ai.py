@@ -194,10 +194,10 @@ def tra_loi(cau_hoi, hoi_thoai=None):
 # ============================ MÀN HÌNH KHO TRI THỨC ============================
 from django.http import JsonResponse                                    # noqa: E402
 from django.shortcuts import render                                     # noqa: E402
-from django.views.decorators.csrf import csrf_exempt                    # noqa: E402
 
 
-@csrf_exempt
+# KHÔNG csrf_exempt: nhân viên đăng nhập bằng cookie phiên -> miễn CSRF thì web lạ
+# có thể mượn trình duyệt của họ để ghi đè kho tri thức agent dùng để tự trả lời khách. Trang gửi kèm csrf token.
 def man_hinh_kb(request):
     from pha.views import staff_required as _sr
     return _sr(_kb_view)(request)
@@ -220,7 +220,6 @@ def _kb_view(request):
     })
 
 
-@csrf_exempt
 def api_thu_agent(request):
     """Thử hỏi agent một câu (không gửi cho khách) — để chấm điểm trước khi bật thật."""
     from pha.views import staff_required as _sr
