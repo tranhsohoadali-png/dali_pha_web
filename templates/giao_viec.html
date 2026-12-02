@@ -845,7 +845,7 @@ function setupPush(){
       if(!res.key) return;   // máy chủ chưa bật Web Push
       navigator.serviceWorker.ready.then(function(reg){
         reg.pushManager.getSubscription().then(function(sub){
-          function save(s){ fetch('/push-subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(s)}); }
+          function save(s){ fetch('/push-subscribe',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrf()},body:JSON.stringify(s)}); }
           if(sub){ save(sub); return; }
           reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:urlB64ToU8(res.key)}).then(save).catch(function(){});
         });

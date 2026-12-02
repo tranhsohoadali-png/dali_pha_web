@@ -9,7 +9,6 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
-from django.views.decorators.csrf import csrf_exempt
 
 
 # ===================== NGHỈ PHÉP =====================
@@ -88,7 +87,6 @@ def _notify_leave_decision(lr):
         pass
 
 
-@csrf_exempt
 @login_required(login_url='/login')
 def nghi_phep(request):
     """Nhân viên gửi ĐƠN XIN NGHỈ PHÉP (từ trang chấm công). Quản lý duyệt ở trang quản lý."""
@@ -125,7 +123,6 @@ def nghi_phep(request):
 _DEFECT_STAGES = {'pha': 'Pha màu', 'rot': 'Rót màu', 'sx': 'Sản xuất', 'khac': 'Khác'}
 
 
-@csrf_exempt
 def tranh_hong(request):
     """QC TRANH HỎNG: ghi nhận sản phẩm lỗi + thống kê tỷ lệ lỗi (chỉ quản lý)."""
     from pha.views import _now, _fmt_day, _fmt_month, _norm_size, _paint_sizes
@@ -200,7 +197,6 @@ def tranh_hong(request):
 
 
 # ===================== THI ĐUA =====================
-@csrf_exempt
 @login_required(login_url='/login')
 def thi_dua(request):
     """BẢNG THI ĐUA tuần này cho app nhân viên: xếp hạng theo tổng đầu việc (pha+rót+SX)."""

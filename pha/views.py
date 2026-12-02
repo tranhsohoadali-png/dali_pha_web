@@ -63,7 +63,6 @@ def logout_view(request):
     return redirect('/login')
 
 
-@csrf_exempt
 @staff_required
 def nhan_vien(request):
     """Quản lý tài khoản nhân viên / quản lý (chỉ chủ)."""
@@ -273,7 +272,6 @@ def _ketoan_salary(username, day, month, want_raw=False):
     return res
 
 
-@csrf_exempt
 @staff_required
 def ketoan_luong_test(request):
     """Quản lý bấm Test: thử kéo lương 1 nhân viên từ kế toán để kiểm tra kết nối."""
@@ -1559,7 +1557,6 @@ def xoa_lich_su_rot(request):
     return JsonResponse({'ok': False, 'msg': 'Thiếu tham số.'})
 
 
-@csrf_exempt
 @staff_required
 def quan_ly_giao_rot(request):
     """AJAX cho APP QUẢN LÝ (điện thoại): giao việc rót / xoá / đánh dấu đã rót."""
@@ -1599,7 +1596,6 @@ def quan_ly_giao_rot(request):
     return JsonResponse({'ok': False, 'msg': 'Hành động không hợp lệ.'})
 
 
-@csrf_exempt
 @login_required(login_url='/login')
 def push_key(request):
     """Khoá công khai VAPID cho trình duyệt đăng ký Web Push ('' nếu chưa bật)."""
@@ -2145,7 +2141,6 @@ def _ip_private(ip):
     return False
 
 
-@csrf_exempt
 @login_required(login_url='/login')
 def cham_cong_ip(request):
     """Trang kiểm tra: server nhận IP nào cho máy bạn (mở trên điện thoại để kiểm)."""
@@ -2353,7 +2348,6 @@ def _emp_cong(user, **f):
     return {'days': days, 'hours': round(hours, 1), 'ot': round(ot, 1), 'late_min': late_min}
 
 
-@csrf_exempt
 @login_required(login_url='/login')
 def cham_cong(request):
     """Trang CHẤM CÔNG cho nhân viên: bấm Vào làm / Tan làm (chỉ khi đúng Wifi công ty)."""
@@ -2501,7 +2495,6 @@ def cham_cong(request):
     })
 
 
-@csrf_exempt
 @staff_required
 def cham_cong_quan_ly(request):
     """Quản lý CHẤM CÔNG: IP Wifi + bảng công + KHOÁ THIẾT BỊ + CẢNH BÁO bất thường."""
@@ -2719,7 +2712,6 @@ def _leave_rows(status=None, exclude_pending=False, limit=50):
     return out
 
 
-@csrf_exempt
 @staff_required
 def export_cham_cong_excel(request):
     from openpyxl import Workbook
