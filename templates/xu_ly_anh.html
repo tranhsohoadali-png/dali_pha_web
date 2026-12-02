@@ -245,6 +245,12 @@
 </div>
 
 <script>
+  // CSRF: cookie csrftoken trước, không có thì dùng token nhúng (cũng buộc Django đặt cookie).
+  var CSRF = '{{ csrf_token }}';
+  function csrf(){ try{ var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/); if(m) return decodeURIComponent(m[1]); }catch(e){} return CSRF; }
+  $.ajaxSetup({beforeSend: function(xhr, s){
+    if(!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(s.type)) xhr.setRequestHeader('X-CSRFToken', csrf());
+  }});
   var curUrl = "";
   // SO MÀU TO: bấm ô màu (.swatch) -> phủ màn hình bằng màu đó (đã áp mọi sửa HEX)
   function closeColorCmp(){ document.getElementById('colorCmp').classList.add('d-none'); }
@@ -312,7 +318,7 @@
         setTimeout(function(){ btn.innerHTML=old; }, 3000);
       }).catch(function(){ btn.disabled=false; btn.innerHTML=old; alert('Lỗi kết nối'); });
   }
-  function getCsrf(){ return (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||''; }
+  function getCsrf(){ return csrf(); }
   document.addEventListener('DOMContentLoaded', function(){
     document.getElementById('btnFrame').addEventListener('click', openFrameStudio);
     document.getElementById('btnFrame2').addEventListener('click', openFrameStudio);
@@ -418,7 +424,7 @@
     var name=prompt('Đặt tên preset (cho loại ảnh này, vd "Chân dung nền đơn giản"):'); if(!name) return;
     var fd=new FormData(); fd.append('action','save'); fd.append('name',name.trim());
     var p=curParams(); Object.keys(p).forEach(function(k){ if(k!=='name') fd.append(k,p[k]); });
-    fetch('/anh-preset',{method:'POST',body:fd}).then(r=>r.json()).then(function(res){
+    fetch('/anh-preset',{method:'POST',headers:{'X-CSRFToken':csrf()},body:fd}).then(r=>r.json()).then(function(res){
       if(!res.ok){ alert(res.msg||'Lưu thất bại'); return; }
       PRESETS=res.presets; fillPresetSelect(res.selected); applyPreset(res.selected); alert('Đã lưu preset "'+name+'".');
     }).catch(function(){ alert('Lỗi kết nối'); });
@@ -427,7 +433,7 @@
     var k=document.getElementById('presetSel').value; if(!PRESETS[k]||!PRESETS[k].custom) return;
     if(!confirm('Xoá preset "'+PRESETS[k].label+'"?')) return;
     var fd=new FormData(); fd.append('action','delete'); fd.append('name',k);
-    fetch('/anh-preset',{method:'POST',body:fd}).then(r=>r.json()).then(function(res){
+    fetch('/anh-preset',{method:'POST',headers:{'X-CSRFToken':csrf()},body:fd}).then(r=>r.json()).then(function(res){
       if(res.ok){ PRESETS=res.presets; fillPresetSelect(DEFAULT_PRESET); applyPreset(DEFAULT_PRESET); }
     });
   });
@@ -576,7 +582,7 @@
     if(!curUrl) return;
     var b=this; b.disabled=true;
     var fd=new FormData(); fd.append('file_url', curUrl);
-    fetch('/anh-luu-kho-hoc',{method:'POST',body:fd}).then(r=>r.json()).then(function(res){
+    fetch('/anh-luu-kho-hoc',{method:'POST',headers:{'X-CSRFToken':csrf()},body:fd}).then(r=>r.json()).then(function(res){
       b.disabled=false; alert(res.msg||(res.ok?'Đã lưu':'Lỗi'));
       if(res.ok){ b.classList.remove('btn-outline-primary'); b.classList.add('btn-primary');
         b.innerHTML='<i class="bi bi-check2"></i> '+(res.dup?'Đã có trong kho':'Đã lưu kho học'); }

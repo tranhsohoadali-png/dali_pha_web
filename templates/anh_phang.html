@@ -112,6 +112,12 @@
 </div>
 
 <script>
+  // CSRF: cookie csrftoken trước, không có thì dùng token nhúng (cũng buộc Django đặt cookie).
+  var CSRF = '{{ csrf_token }}';
+  function csrf(){ try{ var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/); if(m) return decodeURIComponent(m[1]); }catch(e){} return CSRF; }
+  $.ajaxSetup({beforeSend: function(xhr, s){
+    if(!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(s.type)) xhr.setRequestHeader('X-CSRFToken', csrf());
+  }});
   var curUrl = "";
   function spin(on){ var s=document.getElementById('spin'); s.classList.toggle('d-none',!on); s.classList.toggle('d-flex',on); }
   // SO MÀU TO: bấm ô màu (.swatch) -> phủ màn hình bằng màu đó (đã áp mọi sửa HEX)
@@ -148,7 +154,7 @@
       if(!fi2.files[0]){ alert('Hãy chọn ảnh phẳng trước.'); return; }
       var fd=new FormData(); fd.append('image', fi2.files[0]);
       bf.disabled=true; spin(true);
-      fetch('/xu-ly-anh-phang',{method:'POST',body:fd}).then(r=>r.json()).then(function(res){
+      fetch('/xu-ly-anh-phang',{method:'POST',headers:{'X-CSRFToken':csrf()},body:fd}).then(r=>r.json()).then(function(res){
         if(!res.ok){ spin(false); bf.disabled=false; alert(res.msg||'Lỗi xử lý ảnh.'); return; }
         var fu=res.file_url, waited=0;
         var poll=setInterval(function(){ getResult(fu,
@@ -266,7 +272,7 @@
     if(!curUrl) return;
     var b=this; b.disabled=true;
     var fd=new FormData(); fd.append('file_url', curUrl);
-    fetch('/anh-luu-kho-hoc',{method:'POST',body:fd}).then(r=>r.json()).then(function(res){
+    fetch('/anh-luu-kho-hoc',{method:'POST',headers:{'X-CSRFToken':csrf()},body:fd}).then(r=>r.json()).then(function(res){
       b.disabled=false; alert(res.msg||(res.ok?'Đã lưu':'Lỗi'));
       if(res.ok){ b.classList.remove('btn-outline-primary'); b.classList.add('btn-primary');
         b.innerHTML='<i class="bi bi-check2"></i> '+(res.dup?'Đã có trong kho':'Đã lưu kho học'); }

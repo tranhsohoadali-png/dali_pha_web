@@ -19,7 +19,6 @@ from django.conf import settings
 from django.core.files.storage import FileSystemStorage
 from django.http import JsonResponse
 from django.shortcuts import render
-from django.views.decorators.csrf import csrf_exempt
 
 from pha.color_index_lib import (
     get_number_size, MIN_TEXT_SIZE, MEAN_TEXT_SIZE, PADDING_CIRCLE,
@@ -945,7 +944,6 @@ def kho_lon(request):
     return render(request, 'kho_lon.html', {'recent': recent})
 
 
-@csrf_exempt
 @staff_required
 def kho_lon_upload(request):
     """Nhận ảnh nét cao + thông số -> tạo job NỀN. Trả {ok, id} để trang poll."""
@@ -980,7 +978,6 @@ def kho_lon_upload(request):
     return JsonResponse({'ok': True, 'id': rec.id})
 
 
-@csrf_exempt
 @staff_required
 def kho_lon_status(request):
     """Tra trạng thái job khổ lớn theo id."""

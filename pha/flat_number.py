@@ -20,7 +20,6 @@ from django.conf import settings
 from django.core.files.storage import FileSystemStorage
 from django.http import JsonResponse
 from django.shortcuts import render
-from django.views.decorators.csrf import csrf_exempt
 
 from pha.models import ImageResult
 from pha.views import staff_required, _img_executor, _prune_image_results
@@ -65,7 +64,6 @@ def anh_phang(request):
                   {'last_query': [{'name': _fmt_name(q.name), 'url': q.name} for q in last]})
 
 
-@csrf_exempt
 @staff_required
 def xu_ly_anh_phang(request):
     """1 chạm, KHÔNG núm nào: số hoá ảnh ĐÃ thiết kế phẳng — GIỮ NGUYÊN 100% ảnh

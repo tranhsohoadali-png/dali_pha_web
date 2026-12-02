@@ -64,6 +64,9 @@
 </div>
 
 <script>
+  // CSRF: cookie csrftoken trước, không có thì dùng token nhúng (cũng buộc Django đặt cookie).
+  var CSRF = '{{ csrf_token }}';
+  function csrf(){ try{ var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/); if(m) return decodeURIComponent(m[1]); }catch(e){} return CSRF; }
   var dz=document.getElementById('dz'), fi=document.getElementById('image');
   var LV=[{% for lv in levels %}'{{ lv.key }}'{% if not forloop.last %},{% endif %}{% endfor %}];
   dz.addEventListener('click',function(){fi.click()});
@@ -86,7 +89,7 @@
     var fd=new FormData(); fd.append('image', fi.files[0]);
     this.disabled=true; spin(true);
     var self=this;
-    fetch('/anh-ai-test-run',{method:'POST',body:fd}).then(r=>r.json()).then(function(res){
+    fetch('/anh-ai-test-run',{method:'POST',headers:{'X-CSRFToken':csrf()},body:fd}).then(r=>r.json()).then(function(res){
       if(!res.ok){ spin(false); self.disabled=false; showErr(res.msg||'Lỗi'); return; }
       var waited=0, poll=setInterval(function(){
         fetch('/anh-ai-test-status?id='+res.id).then(r=>r.json()).then(function(s){

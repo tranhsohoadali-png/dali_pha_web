@@ -20,7 +20,6 @@ from django.conf import settings
 from django.core.files.storage import FileSystemStorage
 from django.http import JsonResponse
 from django.shortcuts import render
-from django.views.decorators.csrf import csrf_exempt
 
 from pha.models import ImageResult
 from pha.views import staff_required, _img_executor, _prune_image_results
@@ -187,7 +186,6 @@ def anh_ai_test(request):
         {'key': k, 'label': lb} for k, lb, _p in LEVELS]})
 
 
-@csrf_exempt
 @staff_required
 def anh_ai_test_run(request):
     """POST 1 ảnh -> tạo job chạy 3 mức. Trả {ok, id} để trang poll."""

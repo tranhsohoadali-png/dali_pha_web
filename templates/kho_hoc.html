@@ -58,11 +58,14 @@
 
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 <script>
+  // CSRF: cookie csrftoken trước, không có thì dùng token nhúng (cũng buộc Django đặt cookie).
+  var CSRF = '{{ csrf_token }}';
+  function csrf(){ try{ var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/); if(m) return decodeURIComponent(m[1]); }catch(e){} return CSRF; }
   document.querySelectorAll('.del-btn').forEach(function(b){
     b.addEventListener('click', function(){
       if(!confirm('Xoá mẫu #'+b.dataset.id+' khỏi kho học?')) return;
       var fd=new FormData(); fd.append('id', b.dataset.id);
-      fetch('/kho-hoc-xoa',{method:'POST',body:fd}).then(r=>r.json()).then(function(res){
+      fetch('/kho-hoc-xoa',{method:'POST',headers:{'X-CSRFToken':csrf()},body:fd}).then(r=>r.json()).then(function(res){
         if(res.ok){ b.closest('.col-6').remove(); }
         else alert(res.msg||'Lỗi');
       }).catch(function(){ alert('Lỗi kết nối'); });

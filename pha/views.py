@@ -1039,7 +1039,6 @@ def service_worker(request):
     return HttpResponse(js, content_type='application/javascript')
 
 
-@csrf_exempt
 @staff_required
 def dali_colors(request):
     """Bảng màu DALI: xem / tìm / thêm-sửa / xoá / nạp lại (chỉ chủ)."""
@@ -2876,7 +2875,6 @@ def _resolve_preset_ai(preset_key):
     return p.get('prompt'), bool(p.get('use_refs'))
 
 
-@csrf_exempt
 @staff_required
 def anh_preset(request):
     """Lưu / xoá preset tự tạo (gói cấu hình cho từng loại ảnh)."""
@@ -2910,7 +2908,6 @@ def anh_preset(request):
     return JsonResponse({'ok': False})
 
 
-@csrf_exempt
 @staff_required
 def xu_ly_anh(request):
     from pha.imageproc import process_image
@@ -3024,7 +3021,6 @@ def xu_ly_anh(request):
     return render(request, 'xu_ly_anh.html', build_ctx())
 
 
-@csrf_exempt
 @staff_required
 def kho_mau(request):
     """Kho mẫu thành phẩm: tải hàng loạt + phân loại + xoá. Dùng làm ảnh tham
@@ -3116,7 +3112,6 @@ def _test_openai_key():
         return False, f'Khoá không dùng được: {e}'
 
 
-@csrf_exempt
 @staff_required
 def cai_dat_ai(request):
     """Nhập / lưu / kiểm tra Google API key cho tính năng tăng cường ảnh."""
@@ -3198,7 +3193,6 @@ def cai_dat_ai(request):
     })
 
 
-@csrf_exempt
 @staff_required
 def anh_result(request):
     from pha.imageproc import split_list, mark_if_stuck
@@ -3219,7 +3213,6 @@ def anh_result(request):
                          'colors': split_list(10, res.colors)})
 
 
-@csrf_exempt
 @staff_required
 def anh_save_color(request):
     """Sửa mã DALI cho 1 màu: ghi vào bảng tham chiếu DALI + cập nhật ảnh hiện tại."""
@@ -3246,7 +3239,6 @@ def anh_save_color(request):
     return JsonResponse({'ok': True, 'msg': msg})
 
 
-@csrf_exempt
 @staff_required
 def anh_nearest_dali(request):
     """Trả mã DALI gần nhất cho 1 mã HEX (dùng khi đổi màu trực tiếp ở bảng màu)."""
@@ -3259,7 +3251,6 @@ def anh_nearest_dali(request):
     return JsonResponse({'dali': dali_match.nearest_dali(rgb)})
 
 
-@csrf_exempt
 @staff_required
 def anh_export_colors(request):
     res = _get_img(request)
@@ -3280,7 +3271,6 @@ def anh_export_colors(request):
     return resp
 
 
-@csrf_exempt
 @staff_required
 def anh_export_xlsx(request):
     from pha.exports import build_xlsx
@@ -3296,7 +3286,6 @@ def anh_export_xlsx(request):
     return resp
 
 
-@csrf_exempt
 @staff_required
 def anh_legend(request):
     from pha.exports import build_legend_image
@@ -3321,7 +3310,6 @@ def anh_legend(request):
     return resp
 
 
-@csrf_exempt
 @staff_required
 def anh_download_result(request):
     from pha.imageproc import get_paint_image

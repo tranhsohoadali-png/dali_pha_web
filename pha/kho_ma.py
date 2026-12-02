@@ -23,7 +23,6 @@ from datetime import datetime
 from django.conf import settings
 from django.http import JsonResponse
 from django.shortcuts import render
-from django.views.decorators.csrf import csrf_exempt
 
 from pha.views import staff_required
 from pha.models import ImageResult
@@ -128,7 +127,6 @@ def kho_ma(request):
     return render(request, 'kho_ma.html', {'items_json': json.dumps(_list(), ensure_ascii=False)})
 
 
-@csrf_exempt
 @staff_required
 def kho_ma_luu(request):
     """Lưu 1 bản. Nhận:
@@ -202,7 +200,6 @@ def kho_ma_luu(request):
                          'design': f'/media/{_SUB}/{mid}_design.png'})
 
 
-@csrf_exempt
 @staff_required
 def kho_ma_mo(request):
     """Mở 1 mã: chép ra bản làm việc MỚI + tạo ImageResult tạm -> trả file_url để
@@ -247,7 +244,6 @@ def kho_ma_mo(request):
                          'ma': meta.get('ma') or '', 'kt': meta.get('kt') or ''})
 
 
-@csrf_exempt
 @staff_required
 def kho_ma_xoa(request):
     if request.method != 'POST':

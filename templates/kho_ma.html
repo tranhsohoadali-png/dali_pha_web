@@ -42,7 +42,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 var ITEMS = {{ items_json|safe }};
-function csrf(){ return (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||''; }
+function csrf(){ return (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||'{{ csrf_token }}'; }
 function esc(s){ return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function render(){
   var g=document.getElementById('mgrid'); g.innerHTML='';

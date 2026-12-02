@@ -14,7 +14,6 @@ import shutil
 from django.conf import settings
 from django.http import JsonResponse
 from django.shortcuts import render
-from django.views.decorators.csrf import csrf_exempt
 
 from pha.models import ImageResult, TrainingSample
 from pha.views import staff_required
@@ -74,7 +73,6 @@ def save_training_sample(res, user='', note=''):
     return ts, True
 
 
-@csrf_exempt
 @staff_required
 def save_sample(request):
     """POST file_url (+ note) -> lưu kết quả vào kho học. Trả JSON."""
@@ -113,7 +111,6 @@ def kho_hoc(request):
     return render(request, 'kho_hoc.html', {'rows': rows, 'total': TrainingSample.objects.count()})
 
 
-@csrf_exempt
 @staff_required
 def delete_sample(request):
     """POST id -> xoá 1 mẫu khỏi kho học + file kèm theo."""
