@@ -8,7 +8,7 @@ KHOÁ/TOKEN lưu trong AppSetting (nhập qua UI) hoặc biến môi trường �
   MESSENGER_VERIFY_TOKEN : chuỗi TỰ ĐẶT, khai giống hệt bên Meta khi tạo webhook
   MESSENGER_PAGE_TOKEN   : Page Access Token (Meta cấp cho Fanpage)
   MESSENGER_APP_SECRET   : App Secret — để KIỂM CHỮ KÝ webhook (chống giả mạo)
-  MESSENGER_AUTO         : '1' = agent tự trả lời ngay; rỗng = chỉ lưu, người bấm gửi
+  MESSENGER_AUTO         : '1' = agent tự trả lời ngay; '0'/rỗng = chỉ lưu, người bấm gửi
 """
 import hashlib
 import hmac
@@ -133,7 +133,8 @@ def webhook(request):
 
 
 # ===================== GỬI TỪ HỘP THƯ (nhân viên bấm) =====================
-@csrf_exempt
+# KHÔNG csrf_exempt: nhân viên đăng nhập bằng cookie phiên -> nếu miễn CSRF thì web lạ
+# có thể khiến trình duyệt của họ gửi tin tuỳ ý tới khách. JS hộp thư gửi X-CSRFToken.
 @staff_required
 def api_gui(request):
     """Gửi câu trả lời tới khách Messenger từ màn hình Hộp thư."""
@@ -154,19 +155,40 @@ def api_gui(request):
 
 
 # ===================== MÀN HÌNH CÀI ĐẶT =====================
-@csrf_exempt
+# Khoá BÍ MẬT: không bao giờ đổ ra HTML; ô nhập để trống = giữ nguyên giá trị đang lưu.
+_SECRET_KEYS = ('MESSENGER_PAGE_TOKEN', 'MESSENGER_APP_SECRET')
+
+
+def _che(v):
+    """Che bí mật khi hiển thị: chỉ lộ vài ký tự đầu/cuối, chuỗi ngắn thì che hết."""
+    if not v:
+        return ''
+    if len(v) > 20:
+        return v[:6] + '…' + v[-4:]
+    return '•' * 6 + ' (%d ký tự)' % len(v)
+
+
+# KHÔNG csrf_exempt: form có {% csrf_token %}; miễn CSRF thì web lạ có thể ghi đè
+# token/App Secret hoặc bật tự-trả-lời qua trình duyệt của người đang đăng nhập.
 @staff_required
 def cai_dat(request):
     from pha.models import AppSetting
     msg = ''
     if request.method == 'POST':
-        for k in _KEYS:
-            if k in request.POST:
-                AppSetting.set(k, (request.POST.get(k) or '').strip())
+        # Verify Token không phải khoá truy cập (chỉ dùng lúc Meta xác minh webhook)
+        # và anh cần nhìn thấy để khai bên Meta -> vẫn hiện, lưu như cũ.
+        if 'MESSENGER_VERIFY_TOKEN' in request.POST:
+            AppSetting.set('MESSENGER_VERIFY_TOKEN',
+                           (request.POST.get('MESSENGER_VERIFY_TOKEN') or '').strip())
+        for k in _SECRET_KEYS:
+            v = (request.POST.get(k) or '').strip()
+            if v:                       # để trống = KHÔNG đổi (tránh xoá mất token khi lưu)
+                AppSetting.set(k, v)
+        # Checkbox bỏ tích thì trình duyệt KHÔNG gửi field -> phải lưu '0' rõ ràng
+        # ('0' thay vì rỗng để tắt được cả khi biến môi trường đang bật).
+        AppSetting.set('MESSENGER_AUTO', '1' if request.POST.get('MESSENGER_AUTO') == '1' else '0')
         msg = 'Đã lưu.'
     cfg = {k: _cfg(k) for k in _KEYS}
-    # Che bớt token khi hiển thị (không lộ toàn bộ trên màn hình)
-    hien = {k: (v[:6] + '…' + v[-4:] if len(v) > 14 else v) for k, v in cfg.items()}
     trang_thai = 'Chưa nối'
     if cfg['MESSENGER_PAGE_TOKEN']:
         try:
@@ -174,6 +196,10 @@ def cai_dat(request):
             trang_thai = 'Đã nối Page: %s (id %s)' % (r.get('name', '?'), r.get('id', '?'))
         except Exception as e:
             trang_thai = 'Lỗi token: ' + str(e)[:200]
+    # Template chỉ nhận bản đã che của khoá bí mật — không có đường nào lộ giá trị thật.
+    hien = {k: _che(cfg[k]) for k in _SECRET_KEYS}
+    form = {'MESSENGER_VERIFY_TOKEN': cfg['MESSENGER_VERIFY_TOKEN'],
+            'MESSENGER_AUTO': cfg['MESSENGER_AUTO']}
     return render(request, 'messenger.html',
-                  {'cfg': cfg, 'hien': hien, 'msg': msg, 'trang_thai': trang_thai,
+                  {'cfg': form, 'hien': hien, 'msg': msg, 'trang_thai': trang_thai,
                    'webhook_url': request.build_absolute_uri('/inbox/webhook/messenger')})

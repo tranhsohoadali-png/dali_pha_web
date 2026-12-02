@@ -45,13 +45,13 @@
       </div>
       <div class="mb-3">
         <label class="form-label small mb-1">Page Access Token <span class="text-secondary">(Meta cấp)</span></label>
-        <input name="MESSENGER_PAGE_TOKEN" class="form-control form-control-sm" value="{{ cfg.MESSENGER_PAGE_TOKEN }}" placeholder="EAAG...">
-        <div class="form-text">Đang lưu: <code>{{ hien.MESSENGER_PAGE_TOKEN|default:"(trống)" }}</code></div>
+        <input name="MESSENGER_PAGE_TOKEN" class="form-control form-control-sm" value="" autocomplete="off" spellcheck="false" placeholder="{% if hien.MESSENGER_PAGE_TOKEN %}Đang lưu {{ hien.MESSENGER_PAGE_TOKEN }} — để trống = giữ nguyên{% else %}EAAG...{% endif %}">
+        <div class="form-text">Đang lưu: <code>{{ hien.MESSENGER_PAGE_TOKEN|default:"(trống)" }}</code> · Chỉ dán khi muốn <b>thay</b> token mới; để trống thì giữ token cũ.</div>
       </div>
       <div class="mb-3">
         <label class="form-label small mb-1">App Secret</label>
-        <input name="MESSENGER_APP_SECRET" class="form-control form-control-sm" value="{{ cfg.MESSENGER_APP_SECRET }}" placeholder="App Secret của Meta App">
-        <div class="form-text">Có App Secret thì mọi webhook đều được kiểm chữ ký — người ngoài không giả tin nhắn được.</div>
+        <input name="MESSENGER_APP_SECRET" class="form-control form-control-sm" value="" autocomplete="off" spellcheck="false" placeholder="{% if hien.MESSENGER_APP_SECRET %}Đang lưu {{ hien.MESSENGER_APP_SECRET }} — để trống = giữ nguyên{% else %}App Secret của Meta App{% endif %}">
+        <div class="form-text">Đang lưu: <code>{{ hien.MESSENGER_APP_SECRET|default:"(trống)" }}</code> · Có App Secret thì mọi webhook đều được kiểm chữ ký — người ngoài không giả tin nhắn được.</div>
       </div>
       <div class="form-check mb-3">
         <input class="form-check-input" type="checkbox" id="auto" name="MESSENGER_AUTO" value="1" {% if cfg.MESSENGER_AUTO == '1' %}checked{% endif %}>

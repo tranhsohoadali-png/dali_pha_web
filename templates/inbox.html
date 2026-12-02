@@ -98,6 +98,13 @@
 var KENH = {{ kenh_json|safe }};
 var CUR = null, CURKENH = '', FILTER = '';
 
+/* CSRF: mọi POST của jQuery gửi kèm X-CSRFToken (ưu tiên cookie, dự phòng token nhúng). */
+var CSRF = '{{ csrf_token }}';
+function csrf(){ try{ var m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/); if(m) return decodeURIComponent(m[1]); }catch(e){} return CSRF; }
+$.ajaxSetup({beforeSend: function(xhr, s){
+  if(!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(s.type)) xhr.setRequestHeader('X-CSRFToken', csrf());
+}});
+
 function esc(s){ return $('<div>').text(s||'').html(); }
 
 function loadList(){
@@ -164,6 +171,8 @@ $('#btnGui').on('click',function(){
     $.post('/inbox/api/gui-messenger',{id:CUR,noi_dung:nd},function(r){
       if(!r.ok){ $('#nguonGoiY').text('Gửi lỗi: '+(r.error||'')); return; }
       render(r.hoi_thoai); $('#inShop').val(''); $('#nguonGoiY').text('Đã gửi tới khách trên Messenger.');
+    }).fail(function(x){
+      $('#nguonGoiY').text('Gửi lỗi (HTTP '+x.status+')'+(x.status===403?' — tải lại trang rồi gửi lại.':''));
     });
   } else { themTin('shop',nd); }     // kênh dán tay: chỉ ghi nhận đã trả lời
 });
